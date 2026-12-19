@@ -14,6 +14,7 @@
 
 import { Buffer } from 'buffer';
 import JSZip from 'jszip';
+import { safeEntryName } from './archivepath';
 
 /**
  * A utility to persist templates to data sources.
@@ -35,6 +36,15 @@ export default class TemplateSaver {
         const metadata = language ? template.getMetadata().createTargetMetadata(language) : template.getMetadata();
 
         const zip = new JSZip();
+        const usedNames = new Set<string>();
+        const addFile = (folder: string, name: string, content) => {
+            const entryName = safeEntryName(folder, name);
+            if (usedNames.has(entryName)) {
+                throw new Error(`Duplicate archive file name: "${entryName}"`);
+            }
+            usedNames.add(entryName);
+            zip.file(entryName, content, options);
+        };
 
         //save the signature if present
         if(template.authorSignature){
@@ -73,11 +83,11 @@ export default class TemplateSaver {
             Object.keys(sampleFiles).forEach(function (locale) {
                 let fileName;
                 if(locale === 'default'){
-                    fileName = 'text/sample.md';
+                    fileName = 'sample.md';
                 } else {
-                    fileName = `text/sample_${locale}.md`;
+                    fileName = `sample_${locale}.md`;
                 }
-                zip.file(fileName, sampleFiles[locale], options);
+                addFile('text', fileName, sampleFiles[locale]);
             });
         }
 
@@ -97,7 +107,7 @@ export default class TemplateSaver {
             dir: true
         }));
         modelFiles.forEach(function (file) {
-            zip.file('model/' + file.name, file.content, options);
+            addFile('model', file.name, file.content);
         });
 
         zip.file('logic/', null, Object.assign({}, options, {
@@ -107,7 +117,7 @@ export default class TemplateSaver {
         scriptFiles.forEach(function (file) {
             const fileIdentifier = file.getIdentifier();
             const fileName = fileIdentifier.split(/[\\/]/).pop() || fileIdentifier;
-            zip.file('logic/' + fileName, file.contents, options);
+            addFile('logic', fileName, file.contents);
         });
 
         return zip.generateAsync({

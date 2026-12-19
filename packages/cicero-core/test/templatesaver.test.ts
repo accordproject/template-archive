@@ -13,6 +13,7 @@
  */
 
 'use strict';
+const ciceroVersion = require('../package.json').version;
 
 import JSZip from 'jszip';
 import TemplateSaver from '../src/templatesaver';
@@ -92,6 +93,63 @@ describe('TemplateSaver', () => {
             }
             const storedBuffer = await stored.generateAsync({ type: 'uint8array', compression: 'STORE' });
             expect(buffer.length).toBeLessThan(storedBuffer.length);
+        });
+
+        describe('file names', () => {
+            // Built in memory, so other test files can't change it while it is being read
+            const loadTemplate = async () => {
+                const zip = new JSZip();
+                zip.file('package.json', JSON.stringify({
+                    name: 'file-names',
+                    version: '1.0.0',
+                    accordproject: { template: 'clause', cicero: `^${ciceroVersion}` },
+                }));
+                zip.file('text/grammar.tem.md', 'Hello {{name}}');
+                zip.file('model/model.cto', 'namespace org.test@1.0.0\n@template\nconcept Hello { o String name }');
+                return Template.fromArchive(await zip.generateAsync({ type: 'nodebuffer' }), { offline: true });
+            };
+
+            it('should reject a sample locale that leaves the text folder', async () => {
+                const template = await loadTemplate();
+                template.setSample('REPLACED', 'x/../../text/grammar.tem');
+                await expect(template.toArchive('typescript')).rejects.toThrow('Invalid archive file name');
+            });
+
+            it('should reject two model files with the same base name', async () => {
+                const template = await loadTemplate();
+                const models = template.getModelManager();
+                models.addCTOModel('namespace org.a@1.0.0\nconcept A {}', 'model/a/types.cto');
+                models.addCTOModel('namespace org.b@1.0.0\nconcept B {}', 'model/b/types.cto');
+                await expect(template.toArchive('typescript')).rejects.toThrow('Duplicate archive file name');
+            });
+
+            it('should reject a logic file that leaves the logic folder', async () => {
+                const template = await loadTemplate();
+                template.getLogicManager().addLogicFile('// code', '../../evil.ts/');
+                await expect(template.toArchive('typescript')).rejects.toThrow('Invalid archive file name');
+            });
+
+            it('should reject two logic files with the same base name', async () => {
+                const template = await loadTemplate();
+                const logic = template.getLogicManager();
+                logic.addLogicFile('// code 1', 'logic/logic.ts');
+                logic.addLogicFile('// code 2', 'logic/utils/logic.ts');
+                await expect(template.toArchive('typescript')).rejects.toThrow('Duplicate archive file name');
+            });
+
+            it('should save a nested logic file under logic/helper.ts', async () => {
+                const template = await loadTemplate();
+                template.getLogicManager().addLogicFile('// helper', 'logic/utils/helper.ts');
+                const archive = await template.toArchive('typescript');
+                const zip = await JSZip.loadAsync(archive);
+                expect(zip.file('logic/helper.ts')).not.toBeNull();
+            });
+            it('should save the default sample as text/sample.md', async () => {
+                const template = await loadTemplate();
+                template.setSample('Hello', 'default');
+                const zip = await JSZip.loadAsync(await template.toArchive('typescript'));
+                expect(await zip.file('text/sample.md').async('string')).toBe('Hello');
+            });
         });
     });
 });
