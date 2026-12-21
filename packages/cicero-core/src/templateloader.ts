@@ -113,9 +113,10 @@ export default class TemplateLoader {
             template.getLogicManager().addLogicFile(obj.contents, obj.name);
         });
         // check the integrity of the model and logic of the template
-        template.validate({
+        await template.validate({
             ...options,
-            verifySignature: Boolean(authorSignature && !options?.disableSignatureVerification)
+            verifySignature: Boolean(authorSignature && !options?.disableSignatureVerification),
+            offline: true
         });
 
         return template; // Returns template
@@ -237,9 +238,10 @@ export default class TemplateLoader {
         });
 
         // check the template
-        template.validate({
+        await template.validate({
             ...options,
-            verifySignature: Boolean(authorSignature && !options?.disableSignatureVerification)
+            verifySignature: Boolean(authorSignature && !options?.disableSignatureVerification),
+            offline: true
         });
 
         return template;
