@@ -75,20 +75,30 @@ export default class Template {
 
     /**
      * Verifies that the template is well formed.
-     * Throws an exception with the details of any validation errors.
-     * @param {Object} options  - e.g., { offline: true }
+     * Offline validation completes synchronously and throws on failure.
+     * Online validation returns a promise that resolves after model
+     * resolution and template validation have completed.
+     * Online model resolution and validation failures reject the promise.
+     * Signature verification, when requested, occurs synchronously.
+     * @param {Object} options - Validation options.
      */
-    validate(options: any = {}) {
+    validate(options: { offline: true; verifySignature?: boolean }): void;
+    validate(options?: { offline?: false; verifySignature?: boolean }): Promise<void>;
+    validate(options: any): void | Promise<void>;
+    validate(options: any = {}): void | Promise<void> {
         if (options.verifySignature) {
             this.verifyTemplateSignature();
         }
+
         if (options && options.offline) {
             this.getModelManager().validateModelFiles();
+            this.getTemplateModel();
+            return;
         }
-        else {
-            this.getModelManager().updateExternalModels();
-        }
-        this.getTemplateModel();
+
+        return this.getModelManager().updateExternalModels().then(() => {
+            this.getTemplateModel();
+        });
     }
 
     /**
