@@ -241,9 +241,6 @@ export class Commands {
                 const parameters: any = {};
                 parameters.fileWriter = new FileWriter(outputPath);
                 template.getModelManager().accept(visitor, parameters);
-            })
-            .catch((err) => {
-                Logger.error(err);
             });
     }
 
