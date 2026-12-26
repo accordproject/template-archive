@@ -180,7 +180,7 @@ yargs
         yargs.option('target', {
             describe: 'target of the code generation',
             type: 'string',
-            default: 'JSONSchema'
+            default: 'jsonschema'
         });
         yargs.option('output', {
             describe: 'path to the output directory',
