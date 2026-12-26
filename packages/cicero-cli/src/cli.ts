@@ -50,9 +50,11 @@ yargs
                     Logger.info(`Author/developer's signature for ${argv.template} template is verified`);
                 })
                 .catch((err: any) => {
+                    process.exitCode = 1;
                     Logger.error(err.message);
                 });
         } catch (err){
+            process.exitCode = 1;
             Logger.error(err.message);
             return;
         }
@@ -112,9 +114,11 @@ yargs
             }
             return Commands.archive(argv.template, argv.target, argv.output, options)
                 .catch((err: any) => {
+                    process.exitCode = 1;
                     Logger.error(err.message);
                 });
         } catch (err){
+            process.exitCode = 1;
             Logger.error(err.message);
             return;
         }
@@ -165,9 +169,11 @@ yargs
                     }
                 })
                 .catch((err: any) => {
+                    process.exitCode = 1;
                     Logger.error(err.message);
                 });
         } catch (err){
+            process.exitCode = 1;
             Logger.error(err.message);
             return;
         }
@@ -207,9 +213,11 @@ yargs
                     Logger.info('Completed.');
                 })
                 .catch((err: any) => {
+                    process.exitCode = 1;
                     Logger.error(err.message + ' ' + JSON.stringify(err));
                 });
         } catch (err){
+            process.exitCode = 1;
             Logger.error(err.message);
             return;
         }
@@ -235,9 +243,11 @@ yargs
                     Logger.info(result);
                 })
                 .catch((err: any) => {
+                    process.exitCode = 1;
                     Logger.error(err.message);
                 });
         } catch (err){
+            process.exitCode = 1;
             Logger.error(err.message);
             return;
         }

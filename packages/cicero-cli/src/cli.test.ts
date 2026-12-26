@@ -90,9 +90,14 @@ describe('#compile', () => {
 
     it('should not compile to an unknown model', async () => {
         const dir = await tmp.dir({ unsafeCleanup: true });
-        await Commands.compile(template, 'BLAH', dir.path, true);
-        expect(fs.readdirSync(dir.path).length).toBe(0);
-        dir.cleanup();
+        try {
+            await expect(
+                Commands.compile(template, 'BLAH', dir.path, true)
+            ).rejects.toThrow('Unrecognized code generator: BLAH');
+            expect(fs.readdirSync(dir.path).length).toBe(0);
+        } finally {
+            dir.cleanup();
+        }
     });
 
     it('should compile a template archive to a Typescript model', async () => {
@@ -100,8 +105,10 @@ describe('#compile', () => {
         const template = await Template.fromDirectory(path.resolve(dataDir, 'helloworldstate'));
         const buffer = await template.toArchive('es6');
         fs.writeFileSync(path.resolve(dir.path, 'helloworldstate.cta'), buffer);
-        await Commands.compile(path.resolve(dir.path, 'helloworldstate.cta'), 'Typescript', dir.path, true);
-        expect(fs.readdirSync(dir.path).length).toBeGreaterThan(0);
+        const output = path.resolve(dir.path, 'generated');
+        fs.mkdirSync(output);
+        await Commands.compile(path.resolve(dir.path, 'helloworldstate.cta'), 'typescript', output, true);
+        expect(fs.readdirSync(output).length).toBeGreaterThan(0);
         dir.cleanup();
     });
 });
