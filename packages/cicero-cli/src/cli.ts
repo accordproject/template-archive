@@ -125,7 +125,7 @@ yargs
             type: 'string'
         });
         yargs.option('data', {
-            describe: 'path to the JSON data for the template',
+            describe: 'path to the JSON data for the template (optional; defaults to the template sample data)',
             type: 'string'
         });
         yargs.option('output', {
