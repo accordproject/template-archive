@@ -144,7 +144,7 @@ export class Commands {
      */
     static validateDraftArgs(argv) {
         argv = Commands.validateCommonArgs(argv);
-        if (!argv.data) {
+        if (!argv.data && !Commands.isTemplateArchive(argv.template)) {
             // sample.json is Cicero's name for a template's sample data; data.json is the older one.
             const sampleData = path.resolve(argv.template, 'sample.json');
             argv.data = fs.existsSync(sampleData) ? sampleData : path.resolve(argv.template, 'data.json');
@@ -156,7 +156,7 @@ export class Commands {
      * Draft sample text by merging a template with contract data
      *
      * @param {string} templatePath - path to the template directory or archive
-     * @param {string} dataPath - path to the JSON data for the template
+     * @param {string} dataPath - path to the JSON data for the template; if omitted for an archive, uses its embedded sample data
      * @param {string} outputPath - the output file, prints to the console when null
      * @param {string} format - the output format
      * @param {string} currentTime - the definition of 'now'
@@ -164,11 +164,19 @@ export class Commands {
      * @returns {Promise<string>} Promise to the drafted text
      */
     static draft(templatePath, dataPath, outputPath, format, currentTime, options) {
-        const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+        const useEmbeddedSample = !dataPath && Commands.isTemplateArchive(templatePath);
+        const data = useEmbeddedSample ? undefined : JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+
         return Commands.loadTemplate(templatePath, options)
             .then(async (template) => {
+                const draftData = useEmbeddedSample ? template.getMetadata().getSampleData() : data;
+
+                if (useEmbeddedSample && (draftData === null || draftData === undefined)) {
+                    throw new Error('The template archive contains no sample data. Please supply a JSON data file using --data.');
+                }
+
                 const processor = new TemplateArchiveProcessor(template);
-                const drafted = await processor.draft(data, format, options, currentTime);
+                const drafted = await processor.draft(draftData, format, options, currentTime);
                 const text = typeof drafted === 'string' ? drafted : JSON.stringify(drafted);
                 if (outputPath) {
                     Logger.info('Creating file: ' + outputPath);
