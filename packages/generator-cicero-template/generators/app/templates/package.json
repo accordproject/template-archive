@@ -1,19 +1,23 @@
 {
     "name": "<%= data.templateName %>",
     "version": "0.0.0",
-    "description": "Name of the person to greet: \"Dan\".\nThank you!",
-    "author": "<%= data.author %>",
+    "description": "Greets the person named in the contract.",
+    "author": "<%- JSON.stringify(data.author || '').slice(1, -1) %>",
     "accordproject": {
         "template": "contract",
         "cicero": "^<%= data.engineVersion %>",
-        "runtime": "es6"
+        "runtime": "typescript"
     },
     "devDependencies": {
-        "cucumber": "^5.1.0",
-        "chai": "4.2.0",
-        "@accordproject/cicero-cli": "^<%= data.engineVersion %>"
+        "@accordproject/cicero-cli": "^<%= data.engineVersion %>",
+        "@accordproject/cicero-core": "^<%= data.engineVersion %>",
+        "@accordproject/template-engine": "^3.0.1",
+        "vitest": "^5.1.2"
     },
     "scripts": {
-        "test": "cucumber-js test -r .cucumber.js"
+        "test": "vitest run",
+        "draft": "cicero draft --data sample.json",
+        "archive": "cicero archive --target typescript",
+        "compile": "cicero compile --target typescript --output logic/generated"
     }
 }
