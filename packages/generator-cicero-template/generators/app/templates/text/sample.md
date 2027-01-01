@@ -1,2 +1,2 @@
-Name of the person to greet: "Dan".
-_Thank you!_
+Name of the person to greet: Dan.
+*Thank you!*

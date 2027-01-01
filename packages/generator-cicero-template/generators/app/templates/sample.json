@@ -1,0 +1,6 @@
+{
+    "$class": "<%= data.modelNamespace %>.MyContract",
+    "contractId": "my-contract",
+    "$identifier": "my-contract",
+    "name": "Dan"
+}

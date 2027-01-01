@@ -30,3 +30,28 @@ export function validateTemplateName(value: string): string | boolean {
         return check;
     }
 }
+
+/**
+ * Validates a model namespace. The version is optional.
+ * @param {string} value the proposed namespace
+ * @return {(string|boolean)} an error message string, or true if valid
+ */
+export function validateNamespace(value: string): string | boolean {
+    const check = (/^[a-z_]\w*(\.[a-z_]\w*)*(@\d+\.\d+\.\d+)?$/i).test(value);
+
+    if (!check) {
+        return chalk.red('The namespace must look like org.example.mytemplate or org.example.mytemplate@1.0.0');
+    } else {
+        return check;
+    }
+}
+
+/**
+ * Adds version 1.0.0 to a namespace that has none, because Concerto only
+ * accepts versioned namespaces.
+ * @param {string} namespace the namespace
+ * @return {string} the namespace with a version
+ */
+export function addNamespaceVersion(namespace: string): string {
+    return namespace.includes('@') ? namespace : `${namespace}@1.0.0`;
+}
