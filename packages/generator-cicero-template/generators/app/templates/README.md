@@ -16,7 +16,7 @@ This template greets the person named in the contract. When it receives a reques
 
 ## Use the template
 
-Install the tools (Node.js 22 or later):
+Install the tools (an LTS version of Node.js, 22 or later):
 
 ```bash
 npm install
